@@ -1,0 +1,117 @@
+# DOCKER COMPOSE COMENTADO - Orquestração de containers
+# ====================================================
+
+# version: Versão do formato Docker Compose
+# IMPORTÂNCIA: Define funcionalidades disponíveis (3.8 = recursos modernos)
+version: '3.8'
+
+# services: Define todos os containers que serão criados
+# IMPORTÂNCIA: Cada service vira um container independente mas conectado
+services:
+  
+  # java-app: Container principal com nossa aplicação Spring Boot
+  java-app:
+    # build: Constrói imagem usando Dockerfile local (pasta atual ".")
+    # IMPORTÂNCIA: Usa nosso Dockerfile personalizado ao invés de imagem pronta
+    build: .
+    
+    # container_name: Nome específico do container (padrão seria pasta_service)
+    # IMPORTÂNCIA: Facilita identificação em docker ps e logs
+    container_name: docker-java-app
+    
+    # restart: Política de reinicialização do container
+    # IMPORTÂNCIA: "unless-stopped" = reinicia sempre, exceto se parado manualmente
+    # - Essencial para produção: container volta automaticamente após reboot
+    restart: unless-stopped
+    
+    # ports: Mapeamento porta_host:porta_container
+    # IMPORTÂNCIA: Permite acesso externo ao container
+    # - 8080:8080 = localhost:8080 -> container:8080
+    # - OBRIGATÓRIO para aplicação web acessível via browser
+    ports:
+      - "8080:8080"
+    
+    # environment: Variáveis de ambiente do container
+    # IMPORTÂNCIA: Configuração que pode variar por ambiente (dev/prod)
+    # - JAVA_OPTS: controla memória JVM
+    # - APP_NAME: usado pela aplicação Spring Boot
+    environment:
+      - JAVA_OPTS=-Xmx512m -Xms256m
+      - APP_NAME=Docker Java Web App
+    
+    # volumes: Mapeamento de persistência host:container
+    # IMPORTÂNCIA: Dados sobrevivem à recriação do container
+    # - app-logs: logs persistem mesmo se container for removido
+    volumes:
+      - app-logs:/app/logs
+    
+    # networks: Rede que container participará
+    # IMPORTÂNCIA: Permite comunicação entre containers
+    # - java-app pode acessar redis via nome "redis" (não IP)
+    networks:
+      - app-network
+    
+    # depends_on: Define ordem de inicialização (opcional)
+    # IMPORTÂNCIA: Garante que Redis suba antes da aplicação Java
+    depends_on:
+      - redis
+    
+    # healthcheck: Sobrescreve HEALTHCHECK do Dockerfile se necessário
+    # IMPORTÂNCIA: Docker Compose pode monitorar saúde e reiniciar automaticamente
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # redis: Container Redis para cache/dados temporários
+  # IMPORTÂNCIA: Demonstra comunicação entre containers
+  redis:
+    # image: Usa imagem pronta do Docker Hub (não build local)
+    # IMPORTÂNCIA: redis:7-alpine = versão 7 + SO Alpine (menor tamanho)
+    image: redis:7-alpine
+    
+    container_name: docker-java-redis
+    restart: unless-stopped
+    
+    # ports: Expõe Redis para acesso externo (opcional)
+    # IMPORTÂNCIA: Permite conectar via ferramentas externas (RedisInsight, etc)
+    ports:
+      - "6379:6379"
+    
+    # networks: Mesma rede da aplicação Java
+    # IMPORTÂNCIA: java-app pode acessar redis via http://redis:6379
+    networks:
+      - app-network
+    
+    # volumes: Persistência dos dados Redis
+    # IMPORTÂNCIA: Dados Redis não se perdem ao reiniciar container
+    volumes:
+      - redis-data:/data
+    
+    # command: Comando customizado para iniciar Redis
+    # IMPORTÂNCIA: Configurações específicas de produção
+    command: redis-server --appendonly yes --maxmemory 256mb
+
+# volumes: Define volumes nomeados gerenciados pelo Docker
+# IMPORTÂNCIA: Persistência de dados independente dos containers
+# - Docker gerencia onde ficam armazenados no host
+# - Podem ser compartilhados entre containers
+volumes:
+  app-logs:     # Logs da aplicação Java
+    driver: local
+  redis-data:   # Dados do Redis
+    driver: local
+
+# networks: Define redes customizadas
+# IMPORTÂNCIA: Isolamento e comunicação controlada entre containers
+# - bridge: rede padrão, permite comunicação interna
+# - Containers na mesma rede se comunicam por nome (não IP)
+networks:
+  app-network:
+    driver: bridge
+    # ipam: Configuração avançada de rede (opcional)
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16  # Range de IPs da rede

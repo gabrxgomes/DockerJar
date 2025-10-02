@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Java Web App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .endpoint {
+            background: #ecf0f1;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+            border-radius: 4px;
+        }
+        .method {
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 3px;
+            color: white;
+            margin-right: 10px;
+        }
+        .get { background-color: #27ae60; }
+        .post { background-color: #f39c12; }
+        .put { background-color: #8e44ad; }
+        .delete { background-color: #e74c3c; }
+        .docker-info {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        code {
+            background: #34495e;
+            color: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #27ae60;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .test-buttons {
+            margin-top: 15px;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-right: 10px;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐳 Docker Java Web Application</h1>
+            <p><span class="status-indicator"></span>Aplicação Spring Boot rodando em container Docker!</p>
+        </div>
+
+        <div class="section">
+            <h2>📋 APIs Disponíveis</h2>
+            <p>Esta aplicação oferece endpoints REST para gerenciar dados e monitorar o sistema:</p>
+            
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/api/system/info</strong>
+                <p>Retorna informações detalhadas do sistema Java e container Docker</p>
+                <div class="test-buttons">
+                    <a href="/api/system/info" class="btn" target="_blank">🔍 Testar Endpoint</a>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/api/system/health</strong>
+                <p>Health check da aplicação - usado pelo Docker para monitoramento</p>
+                <div class="test-buttons">
+                    <a href="/api/system/health" class="btn" target="_blank">❤️ Verificar Saúde</a>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/api/data</strong>
+                <p>Lista todos os dados armazenados (com filtro opcional por tipo)</p>
+                <div class="test-buttons">
+                    <a href="/api/data" class="btn" target="_blank">📊 Ver Todos os Dados</a>
+                    <a href="/api/data?tipo=Container" class="btn" target="_blank">🐳 Filtrar por Container</a>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/api/data/{id}</strong>
+                <p>Busca um registro específico por ID</p>
+                <div class="test-buttons">
+                    <a href="/api/data/1" class="btn" target="_blank">🔎 Buscar ID 1</a>
+                    <a href="/api/data/2" class="btn" target="_blank">🔎 Buscar ID 2</a>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <span class="method post">POST</span><strong>/api/data</strong>
+                <p>Cria novo registro (enviar JSON no body)</p>
+                <code>{"nome": "Redis", "tipo": "Database", "ativo": true}</code>
+            </div>
+
+            <div class="endpoint">
+                <span class="method put">PUT</span><strong>/api/data/{id}</strong>
+                <p>Atualiza registro existente (enviar JSON no body)</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="method delete">DELETE</span><strong>/api/data/{id}</strong>
+                <p>Remove registro por ID</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/api/data/stats</strong>
+                <p>Estatísticas dos dados (contadores por tipo, ativos/inativos)</p>
+                <div class="test-buttons">
+                    <a href="/api/data/stats" class="btn" target="_blank">📈 Ver Estatísticas</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🛠️ Monitoramento Spring Boot Actuator</h2>
+            <p>Endpoints automáticos do Spring Boot para monitoramento:</p>
+            
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/actuator/health</strong>
+                <p>Health check oficial do Spring Boot</p>
+                <div class="test-buttons">
+                    <a href="/actuator/health" class="btn" target="_blank">💊 Health Check</a>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <span class="method get">GET</span><strong>/actuator</strong>
+                <p>Lista todos os endpoints do Actuator disponíveis</p>
+                <div class="test-buttons">
+                    <a href="/actuator" class="btn" target="_blank">🔧 Ver Actuator</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="docker-info">
+            <h2>🐳 Informações Docker</h2>
+            <p><strong>Como esta aplicação funciona:</strong></p>
+            <ul>
+                <li><strong>Container:</strong> Aplicação roda isolada em container Docker</li>
+                <li><strong>Porta:</strong> <code>8080</code> mapeada para <code>localhost:8080</code></li>
+                <li><strong>Volume:</strong> Logs persistidos em volume Docker</li>
+                <li><strong>Network:</strong> Comunicação com outros containers via rede Docker</li>
+                <li><strong>Health Check:</strong> Docker monitora <code>/actuator/health</code></li>
+            </ul>
+            
+            <p><strong>Comandos úteis:</strong></p>
+            <ul>
+                <li><code>docker-compose logs java-app</code> - Ver logs da aplicação</li>
+                <li><code>docker-compose restart java-app</code> - Reiniciar aplicação</li>
+                <li><code>docker exec -it docker-java-app bash</code> - Acessar container</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Verificar se a aplicação está respondendo
+        fetch('/api/system/health')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Aplicação rodando:', data);
+            })
+            .catch(error => {
+                console.error('Erro ao conectar:', error);
+                document.querySelector('.status-indicator').style.background = '#e74c3c';
+            });
+    </script>
+</body>
+</html>

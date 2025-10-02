@@ -1,0 +1,52 @@
+# Configuração da aplicação Spring Boot
+# IMPORTÂNCIA: Define como a aplicação se comporta em diferentes ambientes
+
+# Configurações do servidor web
+server:
+  port: 8080  # Porta onde Tomcat vai rodar (deve combinar com docker-compose)
+  servlet:
+    context-path: /  # Caminho raiz da aplicação (/ = raiz do domínio)
+
+# Configurações do Spring
+spring:
+  application:
+    name: docker-java-app  # Nome da aplicação nos logs e monitoramento
+  
+  # Configuração do Thymeleaf (template engine para HTML)
+  thymeleaf:
+    enabled: true
+    prefix: classpath:/templates/  # Onde estão os templates HTML
+    suffix: .html
+    cache: false  # Desabilita cache em desenvolvimento
+
+# Configurações do Spring Boot Actuator (monitoramento)
+# IMPORTÂNCIA: Endpoints essenciais para Docker health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics  # Quais endpoints expor
+  endpoint:
+    health:
+      show-details: always  # Mostra detalhes do health check
+  server:
+    port: 8080  # Actuator na mesma porta da aplicação
+
+# Configurações de logging
+# IMPORTÂNCIA: Logs são essenciais para debugging em containers
+logging:
+  level:
+    com.example.dockerapp: INFO  # Nível de log da nossa aplicação
+    org.springframework: WARN    # Menos verboso para Spring
+    org.apache.tomcat: WARN     # Menos verboso para Tomcat
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"  # Formato dos logs no console
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /app/logs/application.log  # Arquivo de log (volume Docker)
+
+# Configurações específicas da aplicação
+app:
+  name: Docker Java Web App
+  version: 1.0.0
+  description: Aplicação Java para aprender Docker com Spring Boot
